@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vintage motorcycle build</title>
+<meta name="claude:search" content="An interactive 3D viewer of a 1930s-style inline-four motorcycle assembled from separately modelled parts, with a build log. Rotate and zoom the GLB model, jump between side, three-quarter, front, top and rear views, and read which tool made each part and why. Black enamel and saddle-brown workshop build sheet look, like a restorer's spec sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday-technical: a restorer's build sheet, calm and exact
+   IDEA the spec sheet clipped to a workshop bench next to the finished machine
+   PICTURE the bike itself, live GLB in a lit stage, full width
+   COLOUR warm stone ground, black enamel ink, saddle-brown accent, pinstripe gold rules
+   TYPE Big Shoulders Display (period tank lettering) + Barlow
+   LAYOUT title and figures across the top, stage full width, tool strip, then the log rows; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15130f);--ink:light-dark(#16130f,#efe9dc);--mute:light-dark(#5d564b,#b3aa99);--stage:light-dark(#e6e0d3,#26221c);--card:light-dark(#fffdf8,#1d1a15);--rule:light-dark(#c9a85c,#9c8247);--edge:light-dark(#ddd5c4,#38322a);--brown:#8a4a2a;--tripo:#8a4a2a;--blender:#d9731a;--fictor:#4d6478;--img:#b08a2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+p{margin:0 0 10px;max-width:68ch}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:18px}
+.lede{color:var(--mute);margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(6em,1fr));gap:4px 18px}
+.figs div{border-top:1px solid var(--rule);padding-top:6px}
+.figs b{display:block;font:800 clamp(24px,3vw,32px)/1.1 "Big Shoulders Display",Impact,sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mute)}
+.stagewrap{background:var(--stage);border-block:1px solid var(--edge)}
+.stage{position:relative;max-width:1240px;margin:0 auto;height:clamp(380px,64vh,720px)}
+model-viewer{width:100%;height:100%;--poster-color:transparent;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--stage) 70%,#fff 30%),var(--stage) 70%)}
+.load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,70%);text-align:center;font-size:14px;color:var(--mute);pointer-events:none}
+.bar{height:4px;background:var(--edge);margin-top:8px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brown);transition:width .2s}
+.ctl{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer}
+.ctl button:hover{border-color:var(--rule)}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl button:focus-visible{outline:3px solid var(--rule);outline-offset:2px}
+.ctl .sp{flex:1}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tool{border-top:6px solid var(--c);padding-top:10px}
+.tool h3{margin:0 0 4px;font-size:19px}
+.tool .made{font-size:15px}
+.tool .why{font-size:14px;color:var(--mute);margin-top:6px}
+.log{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:200px 200px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--edge);border-left:6px solid var(--c);padding:12px;align-items:start}
+.row figure{margin:0}
+.row img{width:100%;aspect-ratio:26/19;object-fit:contain;background:#fff;border:1px solid var(--edge);display:block}
+.row figcaption{font-size:13px;color:var(--mute);margin-top:3px}
+.row h3{margin:0 0 2px;font-size:19px}
+.chip{display:inline-block;font-size:13px;font-weight:600;color:#fff;background:var(--c);padding:1px 9px;border-radius:10px;margin-bottom:6px}
+.row dl{margin:0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2px 10px;font-size:15px}
+.row dt{color:var(--mute)}
+.row dd{margin:0}
+.src{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.src img{width:100%;border:1px solid var(--edge);display:block;background:#fff}
+.steps{margin:0;padding-left:1.2em}
+.steps li{margin-bottom:6px}
+.gaps{border-top:1px solid var(--rule);padding-top:10px;margin-top:14px;color:var(--mute);font-size:15px}
+footer{border-top:3px solid var(--ink);font-size:14px;color:var(--mute)}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:900px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .txt{grid-column:1/-1}}
+@media(max-width:600px){.top,.src{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:minmax(0,1fr)}.stage{height:62svh}.ctl button{padding:0 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Vintage motorcycle, built part by part</h1>
+      <p class="lede">One reference sheet, eight isolated part images, three modelling tools, one assembly. Each part was made with the tool that suits it, then everything was placed on the same calibrated side-view blueprint.</p>
+    </div>
+    <div class="figs">
+      <div><b>265k</b><span>triangles</span></div>
+      <div><b>2.10 m</b><span>overall length</span></div>
+      <div><b>16 MB</b><span>GLB with PBR maps</span></div>
+      <div><b>$0.49</b><span>for 8 part images</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="stagewrap">
+  <div class="stage">
+    <model-viewer id="mv" alt="3D model of a black 1930s inline-four motorcycle with brown leather saddle" camera-controls touch-action="pan-y" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" tone-mapping="neutral" environment-image="neutral" camera-orbit="-35deg 78deg 3.3m" field-of-view="30deg" min-camera-orbit="auto auto 1m" max-camera-orbit="auto auto 6m" interaction-prompt="none"></model-viewer>
+    <div class="load" id="load"><span id="lt">Loading model…</span><div class="bar"><i id="lb"></i></div></div>
+    <div class="ctl" role="toolbar" aria-label="Camera views">
+      <button id="v-34" data-o="-35deg 78deg 3.3m" aria-pressed="true">¾ front</button>
+      <button id="v-side" data-o="-90deg 88deg 3.4m" aria-pressed="false">Side</button>
+      <button id="v-front" data-o="0deg 85deg 3m" aria-pressed="false">Front</button>
+      <button id="v-rear" data-o="155deg 72deg 3.3m" aria-pressed="false">Rear ¾</button>
+      <button id="v-top" data-o="-90deg 4deg 3.6m" aria-pressed="false">Top</button>
+      <span class="sp"></span>
+      <button id="spin" aria-pressed="false">Turntable</button>
+    </div>
+  </div>
+</div>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Four tools, each on what it does best</h2>
+    <div class="tools" id="tools"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Decision log</h2>
+    <p class="lede" style="margin-bottom:16px">Left: the isolated part image from gpt-image. Middle: what the chosen tool produced. Right: why that tool, and how it went.</p>
+    <div class="log" id="log"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap src">
+    <figure style="margin:0"><img src="img/reference.jpg" alt="The four-view reference sheet of the motorcycle: side, three-quarter, top and front"><figcaption style="font-size:13px;color:var(--mute);margin-top:4px">Source sheet. The side view became a calibrated blueprint at 0.002628 m per pixel.</figcaption></figure>
+    <div>
+      <h2>How it went together</h2>
+      <ol class="steps">
+        <li>Calibrated the side view in fictor: wheel centres 1.435 m apart, wheels 0.684 m, Z up, nose toward −Y.</li>
+        <li>gpt-image isolated eight parts from the sheet (30–48 s each).</li>
+        <li>Tripo turned the engine, tank and saddle images into textured meshes. Blender decoded, turned, scaled and placed them on the blueprint, and decimated the engine to 74k triangles.</li>
+        <li>Blender swept the fenders and wound the springs. fictor lathed the wheels and lamp and swept every tube.</li>
+        <li>fictor imported everything, checked it against the blueprint, merged parts by finish and textured them (worn black enamel, cast iron, nickel, rubber).</li>
+        <li>A last Blender pass restored the Tripo normal and roughness maps that fictor's importer had dropped, darkened the tank's unseen underside (Tripo had textured it near-white) and removed a thin plate Tripo had made from the image's contact shadow.</li>
+      </ol>
+      <p class="gaps">Not modelled yet: drive chain and sprocket, gearbox and magneto behind the engine, brake rods.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Files: <code>motorcycle.glb</code>. The full log is in <a href="https://github.com/vegolasse/motorcycle#readme">the README</a>. Assembly model <code>vintage-motorcycle-4a31fa</code>, revision 17.</div></footer>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script>
+{
+const T={img:['gpt-image','var(--img)'],tripo:['Tripo','var(--tripo)'],blender:['Blender headless','var(--blender)'],fictor:['fictor','var(--fictor)']};
+const tools=[
+ ['img','Pulled eight single parts out of the four-view sheet as clean product shots.','Edits from the original crops, so shapes and weathering carry over. Input for Tripo, reading aid for the rest.'],
+ ['tripo','Engine, fuel tank, leather saddle.','Dense cast detail and organic surfaces with real textures; compact solid objects are its strength.'],
+ ['blender','Fenders, coil springs, Tripo clean-up, final material pass.','Exact parametric sweeps and helices, and heavy GLB handling without a GUI.'],
+ ['fictor','Wheels, frame, girder fork, bars, headlamp, exhaust, rack, stand; assembly and texturing.','Blueprint-calibrated placement, lathes, tube sweeps, radial arrays, smart materials.']
+];
+document.getElementById('tools').innerHTML=tools.map(([k,m,w])=>`<div class="tool" style="--c:${T[k][1]}"><h3>${T[k][0]}</h3><div class="made">${m}</div><div class="why">${w}</div></div>`).join('');
+const rows=[
+ ['Engine','tripo','iso_engine','res_engine','HD v3.1 image to model, detailed geometry, PBR.','Hundreds of fins, rockers, pipes and covers. Primitives would take hours and still read as a blockout.','148,570 triangles in about 2 minutes, very close to the photo. Turned 180°, scaled to 0.48 m, decimated to 74k in Blender.'],
+ ['Fuel tank','tripo','iso_tank','res_tank','HD v3.1 image to model, 40k faces.','A smooth teardrop shell. The pinstripe and filler cap belong in the texture.','38,824 triangles in 80 s. Pinstripe sharp in the texture; sits on the re-routed top tube.'],
+ ['Saddle','tripo','iso_saddle','res_saddle','HD v3.1 image to model, 40k faces.','Cracked leather, rivets and a sprung pan shape are organic.','39,991 triangles. Height squashed to 75% to match the side view.'],
+ ['Wheels','fictor','iso_wheel','res_wheels','Lathed tyre, rim and drum hub; 4 × 9 spokes as radial arrays in cross lacing.','2 mm spokes melt in image-to-3D; wheels must be true circles on the blueprint axles.','The built-in tyre primitive is a closed disc that hid the spokes, so it was replaced by a lathed ring.'],
+ ['Frame, fork, rack, stand','fictor','iso_frame','res_painted','Tubes swept through points read off the calibrated side view; mirrored left and right.','Every tube must meet the engine, tank and axles; Tripo cannot make clean thin tubes.','The top tube was moved under the tank once the Tripo tank was in place. Textured as worn black enamel.'],
+ ['Fenders and springs','blender','iso_fenders','res_fenders','bmesh sweep of a crowned U-section, solidify and bevel; helix curves with ground ends.','Sheet metal with exact clearance over the tyre and exact helices, in a few lines of script.','5.8k triangles per fender, clean on the first run.'],
+ ['Bars and headlamp','fictor','iso_handlebar-headlight','final_a','Swept bar with grips and levers; lathed shell, bezel, reflector and lens.','A swept tube and a solid of revolution.','The open lamp surfaces were culled in viewers, so the materials were made double-sided.'],
+ ['Exhaust and rack','fictor','iso_exhaust-rack','res_exhaust','Header pipe sweep and a lathed silencer with fishtail; rack rails, bars and legs as tubes.','Pipes are sweeps; the silencer is a lathe.','The first silencer profile ran backwards and was re-entered. Textured as tarnished cast iron.']
+];
+document.getElementById('log').innerHTML=rows.map(([n,k,a,b,how,why,res])=>`<article class="row" style="--c:${T[k][1]}"><figure><img src="img/${a}.jpg" alt="Isolated image: ${n}" loading="lazy"><figcaption>Isolated image</figcaption></figure><figure><img src="img/${b}.jpg" alt="Result: ${n}" loading="lazy"><figcaption>Result</figcaption></figure><div class="txt"><span class="chip">${T[k][0]}</span><h3>${n}</h3><dl><dt>How</dt><dd>${how}</dd><dt>Why</dt><dd>${why}</dd><dt>Result</dt><dd>${res}</dd></dl></div></article>`).join('');
+
+const mv=document.getElementById('mv'),load=document.getElementById('load'),lb=document.getElementById('lb'),lt=document.getElementById('lt');
+const views=[...document.querySelectorAll('.ctl button[data-o]')];
+views.forEach(b=>b.addEventListener('click',()=>{mv.cameraOrbit=b.dataset.o;mv.cameraTarget='auto auto auto';views.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
+const spin=document.getElementById('spin');
+spin.addEventListener('click',()=>{const on=spin.getAttribute('aria-pressed')!=='true';spin.setAttribute('aria-pressed',String(on));if(on)mv.setAttribute('auto-rotate','');else mv.removeAttribute('auto-rotate');});
+mv.addEventListener('progress',e=>{const p=e.detail.totalProgress;if(p<1)load.style.display='';lb.style.width=(p*100).toFixed(0)+'%';lt.textContent=`Loading model… ${Math.round(p*100)}%`;if(p>=1)setTimeout(()=>load.style.display='none',250);});
+mv.addEventListener('error',()=>{lt.textContent='The model could not be loaded.';});
+mv.src='motorcycle.glb';
+setTimeout(()=>{if(!customElements.get('model-viewer'))lt.textContent='The 3D viewer library did not load.';},15000);
+}
+</script>
+</body>
+</html>
