@@ -165,6 +165,7 @@ views.forEach(b=>b.addEventListener('click',()=>{mv.cameraOrbit=b.dataset.o;mv.c
 const spin=document.getElementById('spin');
 spin.addEventListener('click',()=>{const on=spin.getAttribute('aria-pressed')!=='true';spin.setAttribute('aria-pressed',String(on));if(on)mv.setAttribute('auto-rotate','');else mv.removeAttribute('auto-rotate');});
 mv.addEventListener('progress',e=>{const p=e.detail.totalProgress;if(p<1)load.style.display='';lb.style.width=(p*100).toFixed(0)+'%';lt.textContent=`Loading model… ${Math.round(p*100)}%`;if(p>=1)setTimeout(()=>load.style.display='none',250);});
+mv.addEventListener('load',()=>{load.style.display='none';});
 mv.addEventListener('error',()=>{lt.textContent='The model could not be loaded.';});
 mv.src='motorcycle.glb';
 setTimeout(()=>{if(!customElements.get('model-viewer'))lt.textContent='The 3D viewer library did not load.';},15000);
